@@ -1,0 +1,13 @@
+# Crear un archivo YAML extremadamente simple
+$simpleYaml = @"
+simulator:
+  max_matches_per_run: 20
+  teams:
+    - CyberHawks
+    - QuantumRisers
+"@
+
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+[System.IO.File]::WriteAllText("config/config-simple.yaml", $simpleYaml, $utf8NoBom)
+
+Write-Host "✅ Archivo config-simple.yaml creado" -ForegroundColor Green

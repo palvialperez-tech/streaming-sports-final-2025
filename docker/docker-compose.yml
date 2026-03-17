@@ -1,0 +1,43 @@
+# docker/docker-compose.yml
+services:
+  simulator:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.simulator
+    container_name: esports-simulator
+    environment:
+      - PROJECT_ID=streaming-sports-final-2025
+      - PUBSUB_TOPIC=esports-events-topic
+      - MAX_MATCHES=5
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/credentials.json
+    volumes:
+      - ./credentials:/app/credentials:ro
+      - ../config:/app/config:ro
+      - ../logs:/app/logs
+    networks:
+      - esports-network
+    restart: "no"
+
+  pipeline-local:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.pipeline
+    container_name: esports-pipeline-local
+    environment:
+      - PROJECT_ID=streaming-sports-final-2025
+      - RUNNER=DirectRunner
+      - INPUT_SUBSCRIPTION=projects/streaming-sports-final-2025/subscriptions/esports-events-topic-sub
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/credentials.json
+    volumes:
+      - ./credentials:/app/credentials:ro
+      - ../config:/app/config:ro
+      - ../logs:/app/logs
+    networks:
+      - esports-network
+    depends_on:
+      - simulator
+    restart: "no"
+
+networks:
+  esports-network:
+    driver: bridge

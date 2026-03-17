@@ -1,0 +1,38 @@
+# docker/Dockerfile.simulator
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1
+
+# Solo instalar dependencias necesarias para Python
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src/ ./src/
+COPY config/ ./config/
+
+# Entrypoint ultra simple - SOLO ejecuta el simulador
+RUN echo '#!/bin/bash' > /entrypoint.sh && \
+    echo 'set -e' >> /entrypoint.sh && \
+    echo 'echo "========================================="' >> /entrypoint.sh && \
+    echo 'echo "Iniciando Simulador de E-sports"' >> /entrypoint.sh && \
+    echo 'echo "========================================="' >> /entrypoint.sh && \
+    echo '' >> /entrypoint.sh && \
+    echo '# Mostrar configuración' >> /entrypoint.sh && \
+    echo 'echo "Configuración:"' >> /entrypoint.sh && \
+    echo 'echo "  PROJECT_ID=$PROJECT_ID"' >> /entrypoint.sh && \
+    echo 'echo "  PUBSUB_TOPIC=$PUBSUB_TOPIC"' >> /entrypoint.sh && \
+    echo 'echo "  MAX_MATCHES=$MAX_MATCHES"' >> /entrypoint.sh && \
+    echo '' >> /entrypoint.sh && \
+    echo '# Ejecutar simulador' >> /entrypoint.sh && \
+    echo 'exec python -m src.simulator.publisher' >> /entrypoint.sh && \
+    chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]

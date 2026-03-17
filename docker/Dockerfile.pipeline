@@ -1,0 +1,33 @@
+# docker/Dockerfile.pipeline
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1
+
+# Instalar dependencias del sistema (sin gcloud)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src/ ./src/
+COPY config/ ./config/
+
+# Entrypoint simplificado para pipeline
+RUN echo '#!/bin/bash' > /entrypoint.sh && \
+    echo 'set -e' >> /entrypoint.sh && \
+    echo 'echo "========================================="' >> /entrypoint.sh && \
+    echo 'echo "Iniciando Pipeline de E-sports"' >> /entrypoint.sh && \
+    echo 'echo "========================================="' >> /entrypoint.sh && \
+    echo '' >> /entrypoint.sh && \
+    echo '# Ejecutar pipeline' >> /entrypoint.sh && \
+    echo 'echo "Ejecutando pipeline..."' >> /entrypoint.sh && \
+    echo 'python -m src.pipeline.dataflow_pipeline' >> /entrypoint.sh && \
+    chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]

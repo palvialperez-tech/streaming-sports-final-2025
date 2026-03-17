@@ -1,0 +1,22 @@
+# prometheus.yml
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'dataflow-metrics'
+    static_configs:
+      - targets: ['dataflow.googleapis.com']
+    metrics_path: '/v1b3/projects/streaming-sports-final-2025/jobs'
+    scheme: https
+    bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+
+  - job_name: 'pubsub-metrics'
+    static_configs:
+      - targets: ['pubsub.googleapis.com']
+    metrics_path: '/v1/projects/streaming-sports-final-2025/subscriptions'
+    scheme: https
+
+  - job_name: 'custom-metrics'
+    static_configs:
+      - targets: ['host.docker.internal:8000']

@@ -1,0 +1,70 @@
+# cloudbuild.yaml
+# Configuración de CI/CD para Google Cloud Build
+# Proyecto: streaming-sports-final-2025
+
+steps:
+  # 1. Construir imagen del simulador
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-f'
+      - 'docker/Dockerfile.simulator'
+      - '-t'
+      - 'gcr.io/${PROJECT_ID}/esports-simulator:${SHORT_SHA}'
+      - '-t'
+      - 'gcr.io/${PROJECT_ID}/esports-simulator:latest'
+      - '.'
+
+  # 2. Construir imagen del pipeline
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-f'
+      - 'docker/Dockerfile.pipeline'
+      - '-t'
+      - 'gcr.io/${PROJECT_ID}/esports-pipeline:${SHORT_SHA}'
+      - '-t'
+      - 'gcr.io/${PROJECT_ID}/esports-pipeline:latest'
+      - '.'
+
+  # 3. Ejecutar tests
+  - name: 'gcr.io/${PROJECT_ID}/esports-pipeline:${SHORT_SHA}'
+    entrypoint: 'python'
+    args: ['-m', 'pytest', 'tests/']
+
+  # 4. Subir imágenes a Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/${PROJECT_ID}/esports-simulator:${SHORT_SHA}']
+  
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/${PROJECT_ID}/esports-simulator:latest']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/${PROJECT_ID}/esports-pipeline:${SHORT_SHA}']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/${PROJECT_ID}/esports-pipeline:latest']
+
+  # 5. Desplegar en Cloud Run (opcional)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'esports-simulator'
+      - '--image'
+      - 'gcr.io/${PROJECT_ID}/esports-simulator:${SHORT_SHA}'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+
+images:
+  - 'gcr.io/${PROJECT_ID}/esports-simulator:${SHORT_SHA}'
+  - 'gcr.io/${PROJECT_ID}/esports-simulator:latest'
+  - 'gcr.io/${PROJECT_ID}/esports-pipeline:${SHORT_SHA}'
+  - 'gcr.io/${PROJECT_ID}/esports-pipeline:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY

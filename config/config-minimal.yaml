@@ -1,0 +1,28 @@
+# Versión mínima para pruebas
+$minimalConfig = @"
+---
+project:
+  id: "streaming-sports-final-2025"
+
+simulator:
+  max_matches_per_run: 5
+  teams:
+    - "CyberHawks"
+    - "QuantumRisers"
+  maps:
+    - "Map_Core"
+  weapons:
+    - "laser"
+
+pubsub:
+  topic: "esports-events-topic"
+  subscription: "esports-events-topic-sub"
+
+bigquery:
+  dataset: "esports_analytics"
+"@
+
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+[System.IO.File]::WriteAllText("config/config-minimal.yaml", $minimalConfig, $utf8NoBom)
+
+Write-Host "✅ Archivo config-minimal.yaml creado para pruebas" -ForegroundColor Green
